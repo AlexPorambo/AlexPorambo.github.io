@@ -1,92 +1,35 @@
-// ============================================
-// NAVIGATION
-// ============================================
+// Projects are visible without JavaScript. Filtering is an optional enhancement.
+const filterBar = document.querySelector(".filter-bar");
+if (filterBar) {
+  const buttons = [...filterBar.querySelectorAll("[data-filter]")];
+  const projects = [...document.querySelectorAll("[data-project]")];
+  const count = filterBar.querySelector(".filter-count");
 
-function openNav() {
-
-    const nav = document.getElementById("mySidenav");
-
-    if (window.innerWidth <= 650) {
-        nav.style.width = "100%";
-    } else {
-        nav.style.width = "500px";
-    }
-
-}
-
-
-function closeNav() {
-
-    document.getElementById("mySidenav").style.width = "0";
-
-}
-
-
-// Close navigation with Escape key
-document.addEventListener("keydown", function(event) {
-
-    if (event.key === "Escape") {
-        closeNav();
-    }
-
-});
-
-
-// ============================================
-// HERO ORB MOUSE MOVEMENT
-// ============================================
-
-document.addEventListener("mousemove", function(event) {
-
-    const orb = document.querySelector(".orb-wrapper");
-
-    if (!orb) {
-        return;
-    }
-
-    const x =
-        (event.clientX / window.innerWidth - 0.5) * 12;
-
-    const y =
-        (event.clientY / window.innerHeight - 0.5) * 12;
-
-    orb.style.marginLeft = x + "px";
-    orb.style.marginTop = y + "px";
-
-});
-
-
-// ============================================
-// PROJECT CARD MOUSE EFFECT
-// ============================================
-
-const projectCards =
-    document.querySelectorAll(".project-card");
-
-
-projectCards.forEach(function(card) {
-
-    card.addEventListener("mousemove", function(event) {
-
-        const rect =
-            card.getBoundingClientRect();
-
-        const x =
-            event.clientX - rect.left;
-
-        const y =
-            event.clientY - rect.top;
-
-        card.style.setProperty(
-            "--mouse-x",
-            x + "px"
-        );
-
-        card.style.setProperty(
-            "--mouse-y",
-            y + "px"
-        );
-
+  function applyFilter(filter) {
+    let visible = 0;
+    projects.forEach(project => {
+      const show = filter === "all" || project.dataset.kind.split(" ").includes(filter);
+      project.hidden = !show;
+      if (show) visible++;
     });
+    buttons.forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+    });
+    count.textContent = visible + (visible === 1 ? " project" : " projects");
+  }
 
-});
+  buttons.forEach(button => {
+    button.addEventListener("click", () => applyFilter(button.dataset.filter));
+  });
+  // A link to a project must always reveal that project, including after filtering.
+  window.addEventListener("hashchange", () => {
+    const project = projects.find(item => "#" + item.id === location.hash);
+    if (project && project.hidden) {
+      applyFilter("all");
+      project.scrollIntoView();
+    }
+  });
+
+  applyFilter("all");
+  filterBar.hidden = false;
+}
